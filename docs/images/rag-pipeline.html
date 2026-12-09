@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1500px; height: 900px; background: #ffffff; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2a3a; }
+  .page { position: relative; width: 1500px; height: 900px; padding: 26px 40px; }
+  h1 { margin: 0; text-align: center; font-size: 31px; line-height: 1.15; letter-spacing: .2px; }
+  .subtitle { margin-top: 8px; text-align: center; font-size: 16px; color: #667085; }
+  .section-label { margin: 22px 0 8px; font-size: 13px; letter-spacing: .8px; text-transform: uppercase; color: #7a8699; font-weight: 600; }
+  .row { display: flex; align-items: stretch; gap: 0; }
+  .box {
+    width: 244px; height: 118px; border: 2.5px solid; border-radius: 7px;
+    padding: 12px 10px 8px; text-align: center; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: #fff;
+  }
+  .box .t { font-size: 16px; font-weight: 700; line-height: 1.15; }
+  .box .s { margin-top: 8px; font-size: 12.5px; line-height: 1.28; color: #667085; }
+  .arrow { width: 22px; display: flex; align-items: center; justify-content: center; color: #5b6b80; font-size: 30px; line-height: 1; }
+  .blue { background: #e8f0fe; border-color: #3b6fb6; }
+  .green { background: #eaf5ea; border-color: #3c7a3c; }
+  .purple { background: #f3e8ff; border-color: #7b3fa0; }
+  .red { background: #fde8e8; border-color: #b03a3a; }
+  .orange { background: #fff4e0; border-color: #b7791f; }
+  .storage {
+    margin-top: 22px; border: 2.5px solid #b7791f; border-radius: 7px; background: #fff4e0;
+    padding: 14px 22px; height: 108px;
+  }
+  .storage .t { font-size: 17px; font-weight: 700; }
+  .storage .s { margin-top: 6px; font-size: 14.5px; color: #5f6673; }
+  .storage .n { margin-top: 4px; font-size: 12.5px; color: #7a6a50; }
+  .bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; }
+  .refuse { width: 470px; height: 62px; border: 2.5px solid #b03a3a; border-radius: 7px; background: #fde8e8;
+            display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 600; text-align: center; padding: 0 14px; }
+  .legend { display: flex; gap: 24px; align-items: center; font-size: 13px; color: #667085; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .sw { width: 22px; height: 17px; border: 1.5px solid; border-radius: 2px; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>RAG-пайплайн ассистента технической поддержки</h1>
+  <div class="subtitle">подготовка базы знаний, гибридный поиск и генерация ответа с цитатами</div>
+
+  <div class="section-label">Подготовка базы знаний</div>
+  <div class="row">
+    <div class="box blue"><div class="t">Документы</div><div class="s">PDF, DOCX, TXT, MD</div></div>
+    <div class="arrow">→</div>
+    <div class="box green"><div class="t">Ingest и парсинг</div><div class="s">очистка, разделы, страницы</div></div>
+    <div class="arrow">→</div>
+    <div class="box green"><div class="t">Чанкинг</div><div class="s">до 1000 символов,<br>перекрытие 18 %</div></div>
+    <div class="arrow">→</div>
+    <div class="box purple"><div class="t">Эмбеддинги</div><div class="s">TF-IDF + LSA,<br>172 измерения</div></div>
+    <div class="arrow">→</div>
+    <div class="box orange"><div class="t">Векторный индекс</div><div class="s">SQLite BLOB + NumPy,<br>кэш joblib</div></div>
+  </div>
+
+  <div class="section-label">Обработка запроса</div>
+  <div class="row">
+    <div class="box blue"><div class="t">Вопрос пользователя</div><div class="s">чат и история диалога</div></div>
+    <div class="arrow">→</div>
+    <div class="box green"><div class="t">Контекстуализация</div><div class="s">анафора и уточнения</div></div>
+    <div class="arrow">→</div>
+    <div class="box purple"><div class="t">Гибридный поиск</div><div class="s">0,62 · семантика<br>+ 0,23 · лексика</div></div>
+    <div class="arrow">→</div>
+    <div class="box red"><div class="t">Grounding-фильтр</div><div class="s">порог 0,25,<br>проверка терминов</div></div>
+    <div class="arrow">→</div>
+    <div class="box red"><div class="t">Генерация ответа</div><div class="s">LLM или<br>экстрактивный режим</div></div>
+    <div class="arrow">→</div>
+    <div class="box blue"><div class="t">Ответ с цитатами</div><div class="s">источники и разделы</div></div>
+  </div>
+
+  <div class="storage">
+    <div class="t">SQLite: единое хранилище приложения</div>
+    <div class="s">users и sessions • chats и messages • documents и chunks • query_logs • index_meta</div>
+    <div class="n">Векторы чанков хранятся в chunks.embedding (BLOB, float32); матрица индекса кэшируется в local_embedding.joblib</div>
+  </div>
+
+  <div class="bottom">
+    <div class="refuse">Grounding &lt; 0,25 → честный отказ без цитат</div>
+    <div class="legend">
+      <span><i class="sw blue"></i>интерфейс</span>
+      <span><i class="sw green"></i>сервер</span>
+      <span><i class="sw purple"></i>поиск</span>
+      <span><i class="sw red"></i>генерация</span>
+      <span><i class="sw orange"></i>хранение</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

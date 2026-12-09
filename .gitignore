@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/assistant.db
+data/assistant.db-*
+data/uploads/*
+!data/uploads/.gitkeep
+data/index/*
+!data/index/.gitkeep
+data/logs/*
+!data/logs/.gitkeep
+data/knowledge_base/*.pdf
+data/knowledge_base/*.docx
+.DS_Store

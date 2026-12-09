@@ -1,0 +1,60 @@
+flowchart TB
+    subgraph Client["Браузер пользователя"]
+        UI["Чат, история,<br/>панель источников"]
+        ADM["Админ-панель:<br/>документы, статистика"]
+    end
+
+    subgraph Server["FastAPI-приложение"]
+        AUTH["Аутентификация<br/>PBKDF2, cookie-сессии"]
+        API["REST API<br/>валидация Pydantic"]
+        RAG["RAG-пайплайн"]
+        ING["Ingest:<br/>загрузка и индексация"]
+    end
+
+    subgraph Storage["SQLite"]
+        DB1["users, sessions"]
+        DB2["chats, messages"]
+        DB3["documents, chunks"]
+        DB4["query_logs"]
+    end
+
+    subgraph Search["Поисковый слой"]
+        EMB["Эмбеддинги<br/>TF-IDF + LSA"]
+        IDX["Векторный индекс<br/>SQLite BLOB + NumPy"]
+        HYB["Гибридный<br/>ранжировщик"]
+    end
+
+    subgraph Generation["Генерация ответа"]
+        GATE["Grounding-фильтр<br/>MIN_GROUNDING = 0,25"]
+        LLMX["LLM: OpenAI,<br/>YandexGPT, GigaChat, Ollama"]
+        EXT["Экстрактивный<br/>резервный режим"]
+    end
+
+    UI --> API
+    ADM --> API
+    API --> AUTH
+    API --> RAG
+    API --> ING
+    AUTH --> DB1
+    API --> DB2
+    ING --> DB3
+    RAG --> DB4
+    RAG --> IDX
+    DB3 --> EMB
+    EMB --> IDX
+    IDX --> HYB
+    HYB --> GATE
+    GATE -->|"релевантно"| LLMX
+    GATE -->|"LLM недоступна"| EXT
+    GATE -->|"вне базы знаний"| REFUSE["Честный отказ<br/>без цитат"]
+
+    classDef client fill:#E8F0FE,stroke:#3B6FB6,color:#1A2B45;
+    classDef server fill:#EAF5EA,stroke:#3C7A3C,color:#1F3A1F;
+    classDef storage fill:#FFF4E0,stroke:#B7791F,color:#4A2E00;
+    classDef search fill:#F3E8FF,stroke:#7B3FA0,color:#2E1A3D;
+    classDef gen fill:#FDE8E8,stroke:#B03A3A,color:#4A1A1A;
+    class UI,ADM client;
+    class AUTH,API,RAG,ING server;
+    class DB1,DB2,DB3,DB4 storage;
+    class EMB,IDX,HYB search;
+    class GATE,LLMX,EXT,REFUSE gen;

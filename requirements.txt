@@ -1,0 +1,22 @@
+# --- Core web stack -------------------------------------------------------
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+python-multipart>=0.0.9
+python-dotenv>=1.0
+httpx>=0.27
+
+# --- Document parsing -----------------------------------------------------
+pypdf>=5.0
+python-docx>=1.1
+
+# --- Local embeddings / vector search ------------------------------------
+numpy>=1.26
+scikit-learn>=1.5
+joblib>=1.4
+
+# --- Tests ----------------------------------------------------------------
+pytest>=8.0
+
+# --- Optional (not installed by default) ---------------------------------
+# sentence-transformers>=3.0   # neural multilingual embeddings (requires PyTorch)
+# chromadb>=0.5               # external vector DB; not supported on Python 3.15 yet
